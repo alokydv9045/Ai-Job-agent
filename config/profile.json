@@ -1,0 +1,15 @@
+{
+ "name":"Alok Yadav","title":"Full Stack Developer","email":"FILL_ME@gmail.com","phone":"FILL_ME",
+ "github":"https://github.com/alokydv9045","linkedin":"https://www.linkedin.com/in/alok-yadav-906920292/",
+ "education":"BCA Graduate","experienceYears":"1.5","location":"Uttar Pradesh, India",
+ "experience":[{"role":"Tech Associate","company":"Invertis Innovation & Incubation","period":"FILL_ME","points":["Worked on full-stack development and real-world software solutions."]}],
+ "projects":[],
+ "skills":{"React.js":"frontend","Next.js":"frontend","JavaScript":"frontend","Node.js":"backend","NestJS":"backend","Express.js":"backend","REST APIs":"backend","PostgreSQL":"db","MongoDB":"db","Prisma":"db","Redis":"db","Docker":"tools","Git":"tools"},
+ "roles":{
+  "mern":{"match":["mern"],"order":["React.js","Node.js","MongoDB","Express.js","Next.js"],"focus":"building MERN-stack applications with React.js, Node.js, Express.js and MongoDB"},
+  "fullstack":{"match":["full stack","fullstack","software developer"],"order":["React.js","Next.js","Node.js","NestJS","PostgreSQL","MongoDB"],"focus":"building full-stack applications across frontend, backend, databases and APIs"},
+  "react":{"match":["react","frontend","front-end"],"order":["React.js","Next.js","JavaScript"],"focus":"building responsive user interfaces with React.js, Next.js and JavaScript"},
+  "node":{"match":["node","nestjs","express"],"order":["Node.js","NestJS","Express.js","REST APIs"],"focus":"building REST APIs and services with Node.js, NestJS and Express.js"},
+  "backend":{"match":["backend","back-end"],"order":["Node.js","NestJS","PostgreSQL","Prisma","Redis"],"focus":"building scalable backend systems with Node.js, NestJS, PostgreSQL, Prisma and Redis"},
+  "nextjs":{"match":["next.js","nextjs"],"order":["Next.js","React.js","JavaScript","Node.js"],"focus":"building fast server-rendered applications with Next.js and React.js"}
+ }}
