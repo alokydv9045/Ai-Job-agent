@@ -394,6 +394,19 @@ export default function ProfileSetup() {
                 <b>Incomplete fields:</b> {warnings.join(' · ')}
               </span>
             </motion.div>
+          ) : profile && !uploadedResume ? (
+            <motion.div
+              key="profile-missing-pdf"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200"
+              role="status"
+            >
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>
+                <b>Resume PDF required:</b> Upload your PDF resume in the <b>Resume PDF &amp; Extraction</b> box below before drafting or sending applications.
+              </span>
+            </motion.div>
           ) : profile ? (
             <motion.div
               key="profile-complete"
@@ -403,7 +416,7 @@ export default function ProfileSetup() {
               role="status"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>Profile is complete and ready for resume attachments &amp; AI outreach.</span>
+              <span>Profile &amp; PDF Resume ({uploadedResume?.filename}) are ready for AI outreach.</span>
             </motion.div>
           ) : null}
 
