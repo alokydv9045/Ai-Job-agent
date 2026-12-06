@@ -201,7 +201,8 @@ test('Next.js route handlers: envelope, auth, OAuth guards, pagination, PDF prev
   assert.equal(health.status, 200);
   const healthJson = await health.json();
   assert.equal(healthJson.success, true);
-  assert.deepEqual(healthJson.data, { ok: true });
+  assert.equal(healthJson.data.ok, true);
+  assert.equal(healthJson.data.adminConfigured, true);
 
   const unauth = await statsRoute.GET(new NextRequest('http://localhost/api/stats'));
   assert.equal(unauth.status, 401);

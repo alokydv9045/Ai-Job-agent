@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 import { Button } from './ui/button';
@@ -14,6 +14,18 @@ interface AuthGateProps {
 export default function AuthGate({ error, onSignIn }: AuthGateProps) {
   const [token, setToken] = useState('');
   const [localErr, setLocalErr] = useState('');
+  const [serverMissingAdmin, setServerMissingAdmin] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/health')
+      .then(r => r.json())
+      .then((j: { data?: { adminConfigured?: boolean } }) => {
+        if (j?.data && j.data.adminConfigured === false) {
+          setServerMissingAdmin(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -53,6 +65,11 @@ export default function AuthGate({ error, onSignIn }: AuthGateProps) {
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-3">
+              {serverMissingAdmin ? (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200" role="alert">
+                  Server <code>ADMIN_TOKEN</code> is not configured. Add <code>ADMIN_TOKEN</code> in Vercel → Settings → Environment Variables and Redeploy.
+                </div>
+              ) : null}
               <div className="relative">
                 <input
                   type="password"
