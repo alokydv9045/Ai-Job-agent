@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ok, fail } from '@/lib/api-response';
 import { requireAdmin } from '@/lib/auth';
 import { checkRateLimit } from '@/lib/rate-limit';
-import { listRecipients, importRecipients } from '@/services/pipeline';
+import { listRecipients, importRecipients, clearAllRecipients } from '@/services/pipeline';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +18,14 @@ export async function GET(req: NextRequest) {
   if (denied) return denied;
 
   const sp = req.nextUrl.searchParams;
-  const { items, meta } = listRecipients({ page: sp.get('page'), limit: sp.get('limit') });
+  const { items, meta } = listRecipients({
+    status: sp.get('status'),
+    auto: sp.get('auto'),
+    hideApplied: sp.get('hideApplied'),
+    q: sp.get('q'),
+    page: sp.get('page'),
+    limit: sp.get('limit')
+  });
   return ok(items, 'Recipients fetched', meta);
 }
 
@@ -39,4 +46,14 @@ export async function POST(req: NextRequest) {
 
   const added = importRecipients(parsed.data.text);
   return ok({ added }, `${added} recipient(s) added`, null, 201);
+}
+
+export async function DELETE(req: NextRequest) {
+  const limited = checkRateLimit(req);
+  if (limited) return limited;
+  const denied = requireAdmin(req);
+  if (denied) return denied;
+
+  const deleted = clearAllRecipients();
+  return ok({ deleted }, `${deleted} recipient(s) deleted`);
 }

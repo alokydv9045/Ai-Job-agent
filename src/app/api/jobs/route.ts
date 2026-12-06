@@ -15,6 +15,8 @@ export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const { items, meta } = listJobs({
     status: sp.get('status'),
+    source: sp.get('source'),
+    q: sp.get('q'),
     page: sp.get('page'),
     limit: sp.get('limit')
   });

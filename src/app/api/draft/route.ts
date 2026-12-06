@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
-import { ok } from '@/lib/api-response';
+import { ok, fail } from '@/lib/api-response';
 import { requireAdmin } from '@/lib/auth';
+import { ensureMongoHydrated, syncMongoNow } from '@/lib/mongo-store';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { draftAll } from '@/services/pipeline';
 
@@ -11,6 +12,12 @@ export async function POST(req: NextRequest) {
   if (limited) return limited;
   const denied = requireAdmin(req);
   if (denied) return denied;
+  await ensureMongoHydrated();
 
-  return ok(await draftAll(), 'Drafting complete');
+  const res = await draftAll();
+  await syncMongoNow();
+  if ('missingResume' in res && res.missingResume) {
+    return fail(400, res.error || 'Upload your PDF resume first');
+  }
+  return ok(res, 'Drafting complete');
 }

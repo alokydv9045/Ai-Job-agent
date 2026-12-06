@@ -108,7 +108,14 @@ export async function sendMail({
 
 const BOUNCE_FROM = /mailer-daemon|postmaster/i;
 
-export async function hasReply(messageId: string): Promise<boolean> {
+export interface ReplyInfo {
+  replied: boolean;
+  from?: string;
+  subject?: string;
+  snippet?: string;
+}
+
+export async function fetchLatestReply(messageId: string): Promise<ReplyInfo> {
   const g = gmail();
   const [me, m] = await Promise.all([
     g.users.getProfile({ userId: 'me' }),
@@ -119,17 +126,31 @@ export async function hasReply(messageId: string): Promise<boolean> {
     userId: 'me',
     id: m.data.threadId || '',
     format: 'metadata',
-    metadataHeaders: ['From']
+    metadataHeaders: ['From', 'Subject']
   });
-  return (t.data.messages || []).some(msg => {
-    if (msg.id === messageId) return false;
-    const fromHeader =
-      (msg.payload?.headers || []).find(h => h.name?.toLowerCase() === 'from')?.value || '';
+  const messages = t.data.messages || [];
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const msg = messages[i];
+    if (msg.id === messageId) continue;
+    const headers = msg.payload?.headers || [];
+    const fromHeader = headers.find(h => h.name?.toLowerCase() === 'from')?.value || '';
     const lower = fromHeader.toLowerCase();
-    if (myEmail && lower.includes(myEmail)) return false;
-    if (BOUNCE_FROM.test(lower)) return false;
-    return true;
-  });
+    if (myEmail && lower.includes(myEmail)) continue;
+    if (BOUNCE_FROM.test(lower)) continue;
+    const subjectHeader = headers.find(h => h.name?.toLowerCase() === 'subject')?.value || '';
+    return {
+      replied: true,
+      from: fromHeader,
+      subject: subjectHeader,
+      snippet: (msg.snippet || '').trim()
+    };
+  }
+  return { replied: false };
+}
+
+export async function hasReply(messageId: string): Promise<boolean> {
+  const info = await fetchLatestReply(messageId);
+  return info.replied;
 }
 
 export { gmail as gmailApi };
