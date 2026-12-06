@@ -434,7 +434,7 @@ export default function ProfileSetup() {
           <form onSubmit={handleSave} className="space-y-5">
             {/* Profile Hero Summary */}
             <Card className="overflow-hidden border-emerald-500/20 bg-gradient-to-br from-emerald-500/[0.06] via-white to-sky-500/[0.05] dark:from-emerald-500/[0.08] dark:via-slate-950 dark:to-sky-500/[0.06]">
-              <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+              <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-4">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/15 text-lg font-bold text-emerald-700 dark:text-emerald-300">
                     {(profile.name || 'U')
@@ -662,7 +662,7 @@ export default function ProfileSetup() {
                   <CardContent className="space-y-4">
                     <div className="flex flex-wrap gap-2">
                       <input
-                        className="max-w-xs"
+                        className="w-full sm:max-w-xs"
                         placeholder="Add skill (press Enter or click Add)"
                         value={newSkill}
                         onChange={e => setNewSkill(e.target.value)}
@@ -677,7 +677,7 @@ export default function ProfileSetup() {
                         }}
                       />
                       <select
-                        className="w-auto min-w-[130px]"
+                        className="w-full sm:w-auto sm:min-w-[130px]"
                         value={newSkillCat}
                         onChange={e => setNewSkillCat(e.target.value)}
                       >
@@ -954,7 +954,7 @@ export default function ProfileSetup() {
               <CardContent className="space-y-3">
                 <div className="flex flex-wrap gap-2">
                   <input
-                    className="flex-1 min-w-[220px]"
+                    className="w-full sm:flex-1 sm:min-w-[220px]"
                     placeholder="Add achievement (e.g. Winner of Smart India Hackathon 2024)"
                     value={newAchievement}
                     onChange={e => setNewAchievement(e.target.value)}
@@ -1122,7 +1122,7 @@ export default function ProfileSetup() {
                         }}
                         required
                       />
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <input
                           placeholder="Period"
                           value={ed.period}

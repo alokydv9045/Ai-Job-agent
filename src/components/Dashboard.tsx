@@ -1146,7 +1146,7 @@ export default function Dashboard() {
                   </Button>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative min-w-[200px]">
+                  <div className="relative w-full sm:w-auto sm:min-w-[220px]">
                     <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <input
                       type="search"
@@ -1161,7 +1161,7 @@ export default function Dashboard() {
                     />
                   </div>
                   <select
-                    className="w-auto min-w-[140px]"
+                    className="w-full sm:w-auto sm:min-w-[140px]"
                     value={appsStatus}
                     onChange={e => {
                       setAppsStatus(e.target.value);
@@ -1179,7 +1179,7 @@ export default function Dashboard() {
                     <option value="REJECTED">REJECTED</option>
                   </select>
                   <select
-                    className="w-auto min-w-[120px]"
+                    className="w-full sm:w-auto sm:min-w-[120px]"
                     value={appsKind}
                     onChange={e => {
                       setAppsKind(e.target.value);
@@ -1302,7 +1302,7 @@ export default function Dashboard() {
                           ) : null}
                           <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-4 dark:border-slate-800/80 dark:bg-slate-900/50">
                             <p
-                              className={`whitespace-pre-wrap font-sans text-[13px] leading-6 text-slate-600 dark:text-slate-300 ${
+                              className={`break-words whitespace-pre-wrap font-sans text-[13px] leading-6 text-slate-600 dark:text-slate-300 ${
                                 !isExpanded && isLong ? 'line-clamp-4' : ''
                               }`}
                             >
@@ -1480,7 +1480,7 @@ export default function Dashboard() {
                   ) : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative min-w-[190px]">
+                  <div className="relative w-full sm:w-auto sm:min-w-[200px]">
                     <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <input
                       type="search"
@@ -1495,7 +1495,7 @@ export default function Dashboard() {
                     />
                   </div>
                   <select
-                    className="w-auto min-w-[120px]"
+                    className="w-full sm:w-auto sm:min-w-[120px]"
                     value={jobsStatus}
                     onChange={e => {
                       setJobsStatus(e.target.value);
@@ -1510,7 +1510,7 @@ export default function Dashboard() {
                     <option value="all">All</option>
                   </select>
                   <select
-                    className="w-auto min-w-[135px]"
+                    className="w-full sm:w-auto sm:min-w-[135px]"
                     value={jobsSource}
                     onChange={e => {
                       setJobsSource(e.target.value);
@@ -1672,7 +1672,7 @@ export default function Dashboard() {
                   ) : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative min-w-[190px]">
+                  <div className="relative w-full sm:w-auto sm:min-w-[200px]">
                     <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <input
                       type="search"
@@ -1687,7 +1687,7 @@ export default function Dashboard() {
                     />
                   </div>
                   <select
-                    className="w-auto min-w-[125px]"
+                    className="w-full sm:w-auto sm:min-w-[125px]"
                     value={recsStatus}
                     onChange={e => {
                       setRecsStatus(e.target.value);
@@ -1700,7 +1700,7 @@ export default function Dashboard() {
                     <option value="blocked">Blocked</option>
                   </select>
                   <select
-                    className="w-auto min-w-[120px]"
+                    className="w-full sm:w-auto sm:min-w-[120px]"
                     value={recsAuto}
                     onChange={e => {
                       setRecsAuto(e.target.value);
@@ -1891,10 +1891,10 @@ export default function Dashboard() {
                 <CardContent className="max-h-96 divide-y divide-slate-100 overflow-auto p-0 dark:divide-slate-800">
                   {liveFeed.length ? (
                     liveFeed.map((x, idx) => (
-                      <div key={`${x.id}-${idx}`} className="p-3 text-xs">
+                      <div key={`${x.id}-${idx}`} className="break-words p-3 text-xs">
                         <span className="font-mono text-slate-400">{x.ts}</span>{' '}
                         <b className="text-emerald-700 dark:text-emerald-400">{x.type}</b>{' '}
-                        <span className="text-slate-600 dark:text-slate-300">{JSON.stringify(x.payload)}</span>
+                        <span className="break-all text-slate-600 dark:text-slate-300">{JSON.stringify(x.payload)}</span>
                       </div>
                     ))
                   ) : (
@@ -1915,9 +1915,9 @@ export default function Dashboard() {
                     <RowListSkeleton count={4} />
                   ) : audit.length ? (
                     audit.map(x => (
-                      <div key={x.id} className="p-3 text-xs">
+                      <div key={x.id} className="break-words p-3 text-xs">
                         <span className="font-mono text-slate-400">{x.ts}</span> <b>{x.action}</b>{' '}
-                        <span className="text-slate-600 dark:text-slate-300">{x.detail}</span>
+                        <span className="break-words text-slate-600 dark:text-slate-300">{x.detail}</span>
                       </div>
                     ))
                   ) : (
@@ -2060,7 +2060,7 @@ export default function Dashboard() {
                 }
               }}
             >
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">Mode</label>
                   <select
