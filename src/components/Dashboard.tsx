@@ -677,7 +677,7 @@ export default function Dashboard() {
     ? [
         {
           label: 'Sent Today',
-          value: stats.limit > 0 ? `${stats.sentToday}/${stats.limit}` : `${stats.sentToday}`,
+          value: stats.sentToday,
           tone: 'text-emerald-700 dark:text-emerald-400'
         },
         { label: 'Drafts', value: stats.byStatus?.DRAFT || 0, tone: 'text-amber-700 dark:text-amber-400' },
