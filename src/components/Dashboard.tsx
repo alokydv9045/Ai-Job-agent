@@ -677,7 +677,7 @@ export default function Dashboard() {
     ? [
         {
           label: 'Sent Today',
-          value: stats.limit > 0 ? `${stats.sentToday}/${stats.limit}` : `${stats.sentToday} / ∞`,
+          value: stats.limit > 0 ? `${stats.sentToday}/${stats.limit}` : `${stats.sentToday}`,
           tone: 'text-emerald-700 dark:text-emerald-400'
         },
         { label: 'Drafts', value: stats.byStatus?.DRAFT || 0, tone: 'text-amber-700 dark:text-amber-400' },
@@ -1945,7 +1945,7 @@ export default function Dashboard() {
               <DialogTitle>Live Send Queue</DialogTitle>
               <DialogDescription>
                 Sent today: {queueData?.sentToday ?? stats?.sentToday ?? 0}
-                {(queueData?.limit ?? stats?.limit ?? 0) > 0 ? `/${queueData?.limit ?? stats?.limit}` : ' (Unlimited)'}
+                {(queueData?.limit ?? stats?.limit ?? 0) > 0 ? `/${queueData?.limit ?? stats?.limit}` : ' · No daily limit'}
               </DialogDescription>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={() => loadQueue(false)}>
