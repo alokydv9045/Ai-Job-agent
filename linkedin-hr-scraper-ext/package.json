@@ -1,0 +1,18 @@
+{
+  "name": "linkedin-hr-ai-scraper-ext",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/ext.test.ts"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.296",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI LinkedIn HR Scraper — Studio</title>
+  <link rel="stylesheet" href="ext.css" />
+</head>
+<body class="options-body">
+  <div class="row" style="margin-bottom: 16px;">
+    <div>
+      <h1 class="title" style="font-size:20px;">AI LinkedIn HR Scraper Studio</h1>
+      <div class="muted">Configure Gemini AI filters, local CSV auto-save, and AI Job Agent sync.</div>
+    </div>
+    <div class="row">
+      <button id="saveCsvFileBtn" class="btn-primary">Save / Update Local CSV File</button>
+      <button id="syncAgentBtn" class="btn-secondary">Push to AI Job Agent</button>
+      <button id="resetCacheBtn">Reset Seen Cache</button>
+      <button id="clearLeadsBtn" class="btn-danger">Clear Leads</button>
+    </div>
+  </div>
+
+  <div id="statusMsg" class="muted" style="margin-bottom:12px;"></div>
+
+  <form id="settingsForm" class="card">
+    <h2 class="title" style="margin-bottom:10px;">AI &amp; Role Filter Configuration</h2>
+    <div class="grid-2">
+      <div>
+        <label>Gemini API Key</label>
+        <input id="geminiApiKey" type="password" placeholder="AIza..." />
+      </div>
+      <div>
+        <label>Min AI Fit Score (0–100)</label>
+        <input id="minScore" type="number" min="0" max="100" />
+      </div>
+      <div>
+        <label>Max Experience (Years)</label>
+        <input id="maxExperienceYears" type="number" min="0" max="15" />
+      </div>
+      <div>
+        <label>Corporate Domain Cooldown (Days)</label>
+        <input id="domainCooldownDays" type="number" min="0" max="90" />
+      </div>
+      <div>
+        <label>AI Job Agent URL</label>
+        <input id="agentUrl" type="text" placeholder="https://aijobagent-seven.vercel.app" />
+      </div>
+      <div>
+        <label>AI Job Agent ADMIN_TOKEN</label>
+        <input id="agentAdminToken" type="password" placeholder="ADMIN_TOKEN" />
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label>Natural-Language AI Role Filter Prompt</label>
+      <textarea id="aiFilterPrompt" rows="2"></textarea>
+    </div>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div>
+        <label>Include Keywords (comma-separated)</label>
+        <input id="includeKeywords" type="text" />
+      </div>
+      <div>
+        <label>Exclude Keywords (comma-separated)</label>
+        <input id="excludeKeywords" type="text" />
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px;">
+      <label style="display:flex;align-items:center;gap:6px;text-transform:none;">
+        <input id="emailRequired" type="checkbox" style="width:auto;" /> Require HR Email
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;text-transform:none;">
+        <input id="showFloatingPill" type="checkbox" style="width:auto;" /> Show Floating Pill on LinkedIn
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;text-transform:none;">
+        <input id="autoSyncToAgent" type="checkbox" style="width:auto;" /> Auto-sync to AI Job Agent
+      </label>
+      <div class="row">
+        <button type="button" id="testGeminiBtn">Test Gemini Key</button>
+        <button type="button" id="syncProfileBtn">Sync Profile from Agent</button>
+        <button type="submit" class="btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:10px;">
+      <h2 class="title">Captured AI Leads (<span id="totalLeads">0</span>)</h2>
+      <input id="searchLeads" type="search" placeholder="Search email, company, role…" style="max-width:260px;" />
+    </div>
+    <div id="leadsList"></div>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

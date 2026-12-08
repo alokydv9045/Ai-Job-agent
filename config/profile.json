@@ -1,62 +1,52 @@
 {
   "portfolio": "",
   "achievements": [
-    "Winner – Inverthon: The Coding Challenge",
-    "Participant – Dev Day Hackathon (Hack This Fall)"
+    "Winner – UPRISE (Government of Uttar Pradesh): Recognized as a winner in a startup-focused initiative organized by the Government of Uttar Pradesh.",
+    "Winner – Inverthon: Winner of The Coding Challenge."
   ],
-  "certifications": [
-    {
-      "name": "Certificate of Participation – Idea Submission Round, Void Hacks 6.0",
-      "issuer": "Unstop",
-      "year": "2024"
-    },
-    {
-      "name": "Certificate of Participation – Capture The Flag (CTF), Pragyan’25",
-      "issuer": "Unstop",
-      "year": "2025"
-    }
-  ],
+  "certifications": [],
   "educationDetails": [
     {
       "degree": "Bachelor of Computer Applications (BCA)",
-      "institution": "Invertis University",
+      "institution": "Invertis University, Bareilly, Uttar Pradesh",
       "period": "2023 – 2026",
       "score": ""
     }
   ],
   "languages": [],
-  "name": "ALOK YADAV",
-  "title": "Mern Full Stack Developer",
+  "name": "Alok Yadav",
+  "title": "MERN Full Stack Developer",
   "email": "alokyadav83956@gmail.com",
   "phone": "+91-6395707468",
   "github": "https://github.com/alokydv9045",
   "linkedin": "https://www.linkedin.com/in/alok-yadav-906920292/",
-  "education": "Bachelor of Computer Applications (BCA)",
+  "education": "Bachelor of Computer Applications (BCA), Invertis University, Bareilly, Uttar Pradesh (2023 – 2026)",
   "experienceYears": "1+ years",
-  "location": "India",
+  "location": "Bareilly, Uttar Pradesh, India",
   "experience": [
     {
-      "role": "Full Stack Developer Intern",
-      "company": "Arctic Innovage Pvt. Ltd.",
-      "period": "April 2025 – June 2025",
+      "role": "Full Stack Developer",
+      "company": "Nodex Systems Pvt. Ltd.",
+      "period": "February 2026 – Present",
       "points": [
-        "Developed ERP modules including Student Management, Attendance, and Fee Management.",
-        "Built REST APIs using Express.js and integrated frontend components with backend services.",
-        "Optimized SQL Server and PostgreSQL queries for application performance.",
-        "Redesigned responsive frontend components using React.js and Material UI.",
-        "Developed interactive dashboards and reusable UI components.",
-        "Implemented validation, authentication, RBAC, and secure error handling.",
-        "Reduced attendance module render time by 25%"
+        "Working on the development of an enterprise-grade School ERP Management System with multiple integrated academic and administrative modules.",
+        "Developed ERP modules including Admission Management, Student Information System (SIS), Attendance, Timetable, Examination, and Fee Management.",
+        "Developed responsive and dynamic user interfaces using React.js, Next.js, TypeScript, and Tailwind CSS.",
+        "Implemented role-based access control (RBAC), authentication, authorization, and secure API endpoints.",
+        "Worked on database schema design, query optimization, relational data modeling, and backend performance improvements.",
+        "Integrated real-time notifications and communication features using Socket.IO.",
+        "Contributed to scalable application architecture, system integration, testing, and production deployment."
       ]
     },
     {
       "role": "Tech Associate",
-      "company": "Invertis Innovation and Incubation",
-      "period": "June 2025 – August 2026",
+      "company": "Invertis Innovation and Incubation, Bareilly, Uttar Pradesh, India",
+      "period": "June 2025 – January 2026",
       "points": [
         "Developed startup software solutions using Next.js, NestJS, PostgreSQL, and Prisma ORM.",
         "Built AI-powered applications and enterprise software platforms.",
-        "Developed secure REST APIs and real-time systems.",
+        "Developed secure REST APIs and real-time application systems.",
+        "Worked on scalable backend architecture, database-driven applications, and production-ready software solutions.",
         "Deployed production applications using Docker, Linux, Nginx, PM2, Vercel, and Cloudflare."
       ]
     }
@@ -99,8 +89,7 @@
         "Built hotel, package, booking, itinerary, and vendor management modules.",
         "Implemented secure JWT-based authentication and vendor dashboards.",
         "Developed RESTful APIs using Node.js and Express.js.",
-        "Designed MongoDB schemas and optimized database queries for application performance.",
-        "Designed the architecture for future multi-vendor expansion."
+        "Designed MongoDB schemas and optimized database queries for application performance."
       ]
     },
     {

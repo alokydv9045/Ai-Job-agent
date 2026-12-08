@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI LinkedIn HR Scraper</title>
+  <link rel="stylesheet" href="ext.css" />
+</head>
+<body class="popup-body">
+  <div class="card">
+    <div class="row">
+      <div>
+        <h1 class="title">AI LinkedIn HR Scraper</h1>
+        <div class="muted" id="aiStatus">Loading…</div>
+      </div>
+      <button id="toggleBtn" class="btn-primary">Active</button>
+    </div>
+    <div class="row" style="margin-top: 10px;">
+      <span class="badge" id="leadCount">0 leads</span>
+      <div class="row">
+        <button id="scanNowBtn" class="btn-secondary btn-sm">Scan Page Now</button>
+        <button id="exportCsvBtn" class="btn-sm">CSV</button>
+        <button id="exportJsonBtn" class="btn-sm">JSON</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top: 8px;">
+      <button id="syncAgentBtn" class="btn-primary" style="flex:1;">Push to AI Job Agent</button>
+      <button id="openOptionsBtn">Settings &amp; Leads</button>
+    </div>
+    <div class="muted" id="toast" style="margin-top: 6px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <strong style="font-size:12px;">Recent AI-Matched Leads</strong>
+    </div>
+    <div id="recentLeads" class="muted" style="margin-top:6px;">Scroll LinkedIn to capture leads…</div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
