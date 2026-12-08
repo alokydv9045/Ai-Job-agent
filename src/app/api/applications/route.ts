@@ -18,6 +18,8 @@ export async function GET(req: NextRequest) {
   const { items, meta } = listApplications({
     status: sp.get('status'),
     kind: sp.get('kind'),
+    role: sp.get('role'),
+    reply: sp.get('reply'),
     q: sp.get('q'),
     page: sp.get('page'),
     limit: sp.get('limit')

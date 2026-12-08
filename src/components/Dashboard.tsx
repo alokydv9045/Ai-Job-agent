@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Activity,
+  BarChart3,
   Briefcase,
   Check,
   CheckCheck,
@@ -77,6 +78,7 @@ interface StatsData {
 interface ApplicationItem {
   id: number;
   kind: string;
+  role_type?: string;
   status: string;
   subject: string;
   body: string;
@@ -140,6 +142,23 @@ interface LiveEventItem {
   ts: string;
 }
 
+interface AnalyticsData {
+  sentToday: number;
+  createdToday: number;
+  totalApplications: number;
+  totalSent: number;
+  totalReplied: number;
+  replyRate: number;
+  awaitingReply: number;
+  totalDrafts: number;
+  totalApproved: number;
+  totalFailed: number;
+  totalBlocked: number;
+  byRole: Array<{ role: string; total: number; sent: number; replied: number; pending: number; issues: number }>;
+  byReplyCategory: Array<{ category: string; count: number }>;
+  last7Days: Array<{ day: string; count: number }>;
+}
+
 function statusTone(status: string): 'neutral' | 'success' | 'warning' | 'danger' | 'info' {
   if (status === 'SENT' || status === 'approved') return 'success';
   if (status === 'APPROVED') return 'info';
@@ -166,8 +185,12 @@ export default function Dashboard() {
   const [appsPage, setAppsPage] = useState(1);
   const [appsStatus, setAppsStatus] = useState('ALL');
   const [appsKind, setAppsKind] = useState('ALL');
+  const [appsRole, setAppsRole] = useState('ALL');
+  const [appsReply, setAppsReply] = useState('ALL');
   const [appsQ, setAppsQ] = useState('');
   const [selectedApps, setSelectedApps] = useState<number[]>([]);
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
+  const [activeTab, setActiveTab] = useState('my-applications');
 
   const [recs, setRecs] = useState<RecipientItem[]>([]);
   const [recsMeta, setRecsMeta] = useState<PageMeta | null>(null);
@@ -303,6 +326,8 @@ export default function Dashboard() {
         limit: '15',
         status: appsStatus,
         kind: appsKind,
+        role: appsRole,
+        reply: appsReply,
         q: appsQ
       });
       const jobQuery = new URLSearchParams({
@@ -320,12 +345,13 @@ export default function Dashboard() {
         page: String(recPage),
         limit: '15'
       });
-      const [sRes, aRes, jRes, rRes, auRes] = await Promise.all([
+      const [sRes, aRes, jRes, rRes, auRes, anRes] = await Promise.all([
         apiFetch<StatsData>('/stats'),
         apiFetch<ApplicationItem[]>(`/applications?${appQuery}`),
         apiFetch<JobItem[]>(`/jobs?${jobQuery}`),
         apiFetch<RecipientItem[]>(`/recipients?${recQuery}`),
-        apiFetch<AuditItem[]>(`/audit?page=${auditPage}&limit=15`)
+        apiFetch<AuditItem[]>(`/audit?page=${auditPage}&limit=15`),
+        apiFetch<AnalyticsData>('/analytics')
       ]);
       setAuthErr('');
       setStats(sRes.data);
@@ -339,6 +365,7 @@ export default function Dashboard() {
       setRecsMeta(rRes.meta);
       setAudit(auRes.data);
       setAuditMeta(auRes.meta);
+      setAnalytics(anRes.data);
       setSelectedApps([]);
       setSelectedJobs([]);
       setSelectedRecs([]);
@@ -354,6 +381,8 @@ export default function Dashboard() {
     appsPage,
     appsStatus,
     appsKind,
+    appsRole,
+    appsReply,
     appsQ,
     jobsPage,
     jobsStatus,
@@ -371,6 +400,16 @@ export default function Dashboard() {
   useEffect(() => {
     if (token) loadAll();
   }, [token, loadAll]);
+
+  // Automatically review Gmail replies every 5 minutes when Gmail is connected
+  useEffect(() => {
+    if (!token || !stats?.gmail) return;
+    const runReplyCheck = () => {
+      void apiFetch('/check-replies', 'POST').catch(() => {});
+    };
+    const timer = setInterval(runReplyCheck, 5 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [token, stats?.gmail, apiFetch]);
 
   const isAuthed = Boolean(token && stats);
   useEffect(() => {
@@ -1077,7 +1116,7 @@ export default function Dashboard() {
         </Card>
 
         {/* Main Tabbed Workspace */}
-        <Tabs defaultValue="my-applications">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList>
             <TabsTrigger value="jobs">
               <Briefcase className="h-4 w-4" /> Manual Jobs ({jobsMeta?.total ?? jobs.length})
@@ -1090,6 +1129,9 @@ export default function Dashboard() {
             </TabsTrigger>
             <TabsTrigger value="activity">
               <Activity className="h-4 w-4" /> Live &amp; Audit
+            </TabsTrigger>
+            <TabsTrigger value="analytics">
+              <BarChart3 className="h-4 w-4" /> Analytics
             </TabsTrigger>
             <TabsTrigger value="my-applications">
               <CheckCheck className="h-4 w-4" /> My Applications ({appsMeta?.total ?? apps.length})
@@ -1195,7 +1237,40 @@ export default function Dashboard() {
                     <option value="apply">Initial apply</option>
                     <option value="followup">Follow-up</option>
                   </select>
-                  {(appsQ || appsStatus !== 'ALL' || appsKind !== 'ALL') ? (
+                  <select
+                    className="w-full sm:w-auto sm:min-w-[130px]"
+                    value={appsRole}
+                    onChange={e => {
+                      setAppsRole(e.target.value);
+                      setAppsPage(1);
+                    }}
+                    aria-label="Filter by role"
+                  >
+                    <option value="ALL">All roles</option>
+                    {(analytics?.byRole || []).map(r => (
+                      <option key={r.role} value={r.role}>
+                        {r.role} ({r.total})
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    className="w-full sm:w-auto sm:min-w-[140px]"
+                    value={appsReply}
+                    onChange={e => {
+                      setAppsReply(e.target.value);
+                      setAppsPage(1);
+                    }}
+                    aria-label="Filter by reply"
+                  >
+                    <option value="ALL">All replies</option>
+                    <option value="replied">Replied only</option>
+                    <option value="unreplied">Waiting for reply</option>
+                    <option value="INTERVIEW">INTERVIEW</option>
+                    <option value="ASSESSMENT">ASSESSMENT</option>
+                    <option value="INFO_REQUESTED">INFO_REQUESTED</option>
+                    <option value="REJECTED">REJECTED</option>
+                  </select>
+                  {(appsQ || appsStatus !== 'ALL' || appsKind !== 'ALL' || appsRole !== 'ALL' || appsReply !== 'ALL') ? (
                     <Button
                       type="button"
                       variant="ghost"
@@ -1204,6 +1279,8 @@ export default function Dashboard() {
                         setAppsQ('');
                         setAppsStatus('ALL');
                         setAppsKind('ALL');
+                        setAppsRole('ALL');
+                        setAppsReply('ALL');
                         setAppsPage(1);
                       }}
                     >
@@ -1263,6 +1340,8 @@ export default function Dashboard() {
                                     >
                                       {x.reply_category || 'Replied'}
                                     </Badge>
+                                  ) : x.status === 'SENT' ? (
+                                    <Badge tone="neutral">Waiting reply</Badge>
                                   ) : null}
                                   {typeof x.fit_score === 'number' ? (
                                     <Badge tone={x.fit_score >= 70 ? 'success' : x.fit_score >= 45 ? 'info' : 'neutral'}>
@@ -1931,6 +2010,128 @@ export default function Dashboard() {
                 <div className="px-4 pb-3">
                   <Pager meta={auditMeta} onPage={setAuditPage} />
                 </div>
+              </Card>
+            </div>
+          </TabsContent>
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <Card>
+                <CardContent className="p-4">
+                  <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+                    {analytics?.sentToday ?? 0}
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Sent Today ({analytics?.createdToday ?? 0} created)
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="text-2xl font-bold text-slate-900 dark:text-white">
+                    {analytics?.totalSent ?? 0}
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Total Sent ({analytics?.totalApplications ?? 0} total)
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="text-2xl font-bold text-sky-700 dark:text-sky-400">
+                    {analytics?.totalReplied ?? 0} ({analytics?.replyRate ?? 0}%)
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Replies Received
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="text-2xl font-bold text-amber-700 dark:text-amber-400">
+                    {analytics?.awaitingReply ?? 0}
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Waiting for Reply
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <h2 className="text-base font-semibold">Role-Wise Breakdown (Click to Filter)</h2>
+                </CardHeader>
+                <CardContent className="space-y-2.5">
+                  {analytics?.byRole?.length ? (
+                    analytics.byRole.map(r => (
+                      <button
+                        key={r.role}
+                        type="button"
+                        onClick={() => {
+                          setAppsRole(r.role);
+                          setAppsPage(1);
+                          setActiveTab('my-applications');
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-left text-xs transition hover:border-emerald-500/50 dark:border-slate-800 dark:bg-slate-900/50"
+                      >
+                        <div>
+                          <span className="font-semibold capitalize text-slate-900 dark:text-white">{r.role}</span>
+                          <div className="mt-0.5 text-[11px] text-slate-500">
+                            Sent {r.sent} · Replied {r.replied} · Pending {r.pending}
+                          </div>
+                        </div>
+                        <Badge tone="info">{r.total} total</Badge>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="text-xs text-slate-500">No role data yet.</div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <h2 className="text-base font-semibold">Reply Outcomes &amp; Last 7 Days</h2>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {analytics?.byReplyCategory?.length ? (
+                      analytics.byReplyCategory.map(c => (
+                        <Badge
+                          key={c.category}
+                          tone={
+                            c.category === 'INTERVIEW'
+                              ? 'success'
+                              : c.category === 'ASSESSMENT'
+                                ? 'info'
+                                : c.category === 'REJECTED' || c.category === 'OPT_OUT'
+                                  ? 'danger'
+                                  : 'warning'
+                          }
+                        >
+                          {c.category}: {c.count}
+                        </Badge>
+                      ))
+                    ) : (
+                      <span className="text-xs text-slate-500">No replies classified yet.</span>
+                    )}
+                  </div>
+                  <div className="space-y-1.5 border-t border-slate-100 pt-3 dark:border-slate-800">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">Last 7 Days Sent</div>
+                    {analytics?.last7Days?.length ? (
+                      analytics.last7Days.map(d => (
+                        <div key={d.day} className="flex items-center justify-between text-xs">
+                          <span className="font-mono text-slate-500">{d.day}</span>
+                          <span className="font-semibold text-emerald-700 dark:text-emerald-400">{d.count} sent</span>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-xs text-slate-500">No emails sent in the last 7 days.</div>
+                    )}
+                  </div>
+                </CardContent>
               </Card>
             </div>
           </TabsContent>

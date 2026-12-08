@@ -673,12 +673,16 @@ export function revalidateAndSave(id: number, subject?: string, body?: string) {
 export function listApplications({
   status = '',
   kind = '',
+  role = '',
+  reply = '',
   q = '',
   page = 1,
   limit = 20
 }: {
   status?: string | null;
   kind?: string | null;
+  role?: string | null;
+  reply?: string | null;
   q?: string | null;
   page?: string | number | null;
   limit?: string | number | null;
@@ -694,6 +698,18 @@ export function listApplications({
   if (kind && kind !== 'ALL') {
     clauses.push('a.kind = ?');
     params.push(kind);
+  }
+  if (role && role !== 'ALL') {
+    clauses.push('a.role_type = ?');
+    params.push(role);
+  }
+  if (reply === 'replied') {
+    clauses.push('a.replied = 1');
+  } else if (reply === 'unreplied') {
+    clauses.push("a.status = 'SENT' AND a.replied = 0");
+  } else if (reply && reply !== 'ALL') {
+    clauses.push('a.reply_category = ?');
+    params.push(reply);
   }
   if (q && q.trim()) {
     const like = `%${q.trim()}%`;
@@ -927,6 +943,89 @@ export function attachUploadedResumeToUnsent(resumePath: string): number {
   );
   if (n > 0) bus.emitEvent('application:updated', { bulk: 'resume-attached', count: n });
   return n;
+}
+
+export function getAnalytics() {
+  const totalRow = db
+    .prepare(
+      `SELECT
+         COUNT(*) AS totalApplications,
+         SUM(CASE WHEN status='SENT' THEN 1 ELSE 0 END) AS totalSent,
+         SUM(CASE WHEN replied=1 THEN 1 ELSE 0 END) AS totalReplied,
+         SUM(CASE WHEN status='DRAFT' THEN 1 ELSE 0 END) AS totalDrafts,
+         SUM(CASE WHEN status='APPROVED' THEN 1 ELSE 0 END) AS totalApproved,
+         SUM(CASE WHEN status='FAILED' THEN 1 ELSE 0 END) AS totalFailed,
+         SUM(CASE WHEN status='BLOCKED' THEN 1 ELSE 0 END) AS totalBlocked
+       FROM applications`
+    )
+    .get() as Record<string, number | null>;
+
+  const todayTotal = Number(
+    (
+      db
+        .prepare(
+          "SELECT COUNT(*) c FROM applications WHERE date(datetime(created_at, '+5 hours', '+30 minutes'))=date('now','+5 hours','+30 minutes')"
+        )
+        .get() as { c: number }
+    ).c
+  );
+
+  const byRole = db
+    .prepare(
+      `SELECT
+         COALESCE(NULLIF(role_type, ''), 'other') AS role,
+         COUNT(*) AS total,
+         SUM(CASE WHEN status='SENT' THEN 1 ELSE 0 END) AS sent,
+         SUM(CASE WHEN replied=1 THEN 1 ELSE 0 END) AS replied,
+         SUM(CASE WHEN status IN ('DRAFT','APPROVED') THEN 1 ELSE 0 END) AS pending,
+         SUM(CASE WHEN status IN ('FAILED','BLOCKED') THEN 1 ELSE 0 END) AS issues
+       FROM applications
+       GROUP BY COALESCE(NULLIF(role_type, ''), 'other')
+       ORDER BY total DESC`
+    )
+    .all() as Array<{ role: string; total: number; sent: number; replied: number; pending: number; issues: number }>;
+
+  const byReplyCategory = db
+    .prepare(
+      `SELECT COALESCE(reply_category, 'OTHER') AS category, COUNT(*) AS count
+       FROM applications
+       WHERE replied=1
+       GROUP BY COALESCE(reply_category, 'OTHER')
+       ORDER BY count DESC`
+    )
+    .all() as Array<{ category: string; count: number }>;
+
+  const last7Days = db
+    .prepare(
+      `SELECT date(datetime(sent_at, '+5 hours', '+30 minutes')) AS day, COUNT(*) AS count
+       FROM applications
+       WHERE status='SENT' AND sent_at IS NOT NULL
+         AND datetime(sent_at, '+5 hours', '+30 minutes') >= datetime('now', '+5 hours', '+30 minutes', '-6 days', 'start of day')
+       GROUP BY day
+       ORDER BY day ASC`
+    )
+    .all() as Array<{ day: string; count: number }>;
+
+  const totalSent = Number(totalRow?.totalSent || 0);
+  const totalReplied = Number(totalRow?.totalReplied || 0);
+  const replyRate = totalSent > 0 ? Math.round((totalReplied / totalSent) * 100) : 0;
+
+  return {
+    sentToday: sentToday(),
+    createdToday: todayTotal,
+    totalApplications: Number(totalRow?.totalApplications || 0),
+    totalSent,
+    totalReplied,
+    replyRate,
+    awaitingReply: Math.max(0, totalSent - totalReplied),
+    totalDrafts: Number(totalRow?.totalDrafts || 0),
+    totalApproved: Number(totalRow?.totalApproved || 0),
+    totalFailed: Number(totalRow?.totalFailed || 0),
+    totalBlocked: Number(totalRow?.totalBlocked || 0),
+    byRole,
+    byReplyCategory,
+    last7Days
+  };
 }
 
 export function stats() {
