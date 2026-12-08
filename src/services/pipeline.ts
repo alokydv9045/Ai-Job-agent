@@ -177,7 +177,9 @@ export function importRecipients(text: string): number {
 
 export const sentToday = (): number => {
   const row = db
-    .prepare("SELECT COUNT(*) c FROM applications WHERE status='SENT' AND date(sent_at)=date('now','localtime')")
+    .prepare(
+      "SELECT COUNT(*) c FROM applications WHERE status='SENT' AND date(datetime(sent_at, '+5 hours', '+30 minutes'))=date('now','+5 hours','+30 minutes')"
+    )
     .get() as { c: number };
   return Number(row.c);
 };
@@ -257,7 +259,8 @@ export async function draftAll() {
         .prepare("SELECT COUNT(*) c FROM applications WHERE kind='apply' AND date(created_at)=date('now','localtime')")
         .get() as { c: number }
     ).c;
-    const room = LIMIT() - Number(createdToday);
+    const lim = LIMIT();
+    const room = lim > 0 ? Math.max(lim - Number(createdToday), 0) : 1000;
     const recs = db
       .prepare(
         `SELECT * FROM recipients WHERE status='approved' AND NOT EXISTS (
@@ -267,7 +270,7 @@ export async function draftAll() {
             AND a.created_at > datetime('now','-30 days')
         ) LIMIT ?`
       )
-      .all(Math.max(room, 0)) as unknown as RecipientRow[];
+      .all(room) as unknown as RecipientRow[];
 
     let made = 0;
     let blocked = 0;
@@ -392,7 +395,8 @@ export async function sendApproved() {
     const defaultAttachName = `${slug(profile.name)}_Resume.pdf`;
 
     for (let i = 0; i < rows.length; i++) {
-      if (sentToday() >= LIMIT()) break;
+      const lim = LIMIT();
+      if (lim > 0 && sentToday() >= lim) break;
       const a = rows[i];
       const rec = db.prepare('SELECT * FROM recipients WHERE id=?').get(a.recipient_id) as RecipientRow | undefined;
       const problems = validate({ recipient: rec, subject: a.subject, body: a.body, resumePath: a.resume_path });
@@ -452,7 +456,7 @@ export async function sendApproved() {
           total: rows.length
         });
       }
-      if (i < rows.length - 1 && sentToday() < LIMIT()) {
+      if (i < rows.length - 1 && (LIMIT() === 0 || sentToday() < LIMIT())) {
         const baseSec = getSettings().sendDelaySec;
         const delayMs = process.env.NODE_ENV === 'test' || baseSec === 0 ? 0 : baseSec * 1000 * (1 + Math.random() * 0.4);
         if (delayMs > 0) await sleep(delayMs);

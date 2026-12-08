@@ -675,7 +675,11 @@ export default function Dashboard() {
 
   const kpis = stats
     ? [
-        { label: 'Sent Today', value: `${stats.sentToday}/${stats.limit}`, tone: 'text-emerald-700 dark:text-emerald-400' },
+        {
+          label: 'Sent Today',
+          value: stats.limit > 0 ? `${stats.sentToday}/${stats.limit}` : `${stats.sentToday} / ∞`,
+          tone: 'text-emerald-700 dark:text-emerald-400'
+        },
         { label: 'Drafts', value: stats.byStatus?.DRAFT || 0, tone: 'text-amber-700 dark:text-amber-400' },
         { label: 'Approved', value: stats.byStatus?.APPROVED || 0, tone: 'text-sky-700 dark:text-sky-400' },
         { label: 'Blocked', value: stats.byStatus?.BLOCKED || 0, tone: 'text-rose-700 dark:text-rose-400' },
@@ -1940,7 +1944,8 @@ export default function Dashboard() {
             <div>
               <DialogTitle>Live Send Queue</DialogTitle>
               <DialogDescription>
-                Sent today: {queueData?.sentToday ?? stats?.sentToday ?? 0}/{queueData?.limit ?? stats?.limit ?? 20}
+                Sent today: {queueData?.sentToday ?? stats?.sentToday ?? 0}
+                {(queueData?.limit ?? stats?.limit ?? 0) > 0 ? `/${queueData?.limit ?? stats?.limit}` : ' (Unlimited)'}
               </DialogDescription>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={() => loadQueue(false)}>
@@ -2074,13 +2079,15 @@ export default function Dashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">Daily Limit</label>
+                  <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">
+                    Daily Limit (0 = Unlimited)
+                  </label>
                   <input
                     type="number"
-                    min={1}
-                    max={200}
+                    min={0}
+                    max={10000}
                     value={settingsForm.dailyLimit}
-                    onChange={e => setSettingsForm(f => ({ ...f, dailyLimit: Number(e.target.value) || 20 }))}
+                    onChange={e => setSettingsForm(f => ({ ...f, dailyLimit: Math.max(0, Number(e.target.value) || 0) }))}
                   />
                 </div>
                 <div>

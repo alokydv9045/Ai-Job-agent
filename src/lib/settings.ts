@@ -4,7 +4,7 @@ import { bus } from './events';
 
 export const AutomationSettingsSchema = z.object({
   mode: z.enum(['approval', 'auto']),
-  dailyLimit: z.number().int().min(1).max(200),
+  dailyLimit: z.number().int().min(0).max(10000),
   sendDelaySec: z.number().min(0).max(300),
   followupDays: z.number().int().min(1).max(60),
   followup2Days: z.number().int().min(2).max(90),
@@ -20,7 +20,7 @@ export const AutomationSettingsPatchSchema = AutomationSettingsSchema.partial();
 export function getEnvDefaults(): AutomationSettings {
   return {
     mode: process.env.MODE === 'auto' ? 'auto' : 'approval',
-    dailyLimit: Math.min(200, Math.max(1, Number(process.env.DAILY_LIMIT || 20) || 20)),
+    dailyLimit: process.env.DAILY_LIMIT !== undefined ? Math.max(0, Number(process.env.DAILY_LIMIT) || 0) : 0,
     sendDelaySec: process.env.SEND_DELAY_SEC !== undefined ? Math.max(0, Number(process.env.SEND_DELAY_SEC) || 0) : 15,
     followupDays: Math.min(60, Math.max(1, Number(process.env.FOLLOWUP_DAYS || 7) || 7)),
     followup2Days: Math.min(90, Math.max(2, Number(process.env.FOLLOWUP_2_DAYS || 14) || 14)),
